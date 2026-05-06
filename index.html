@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOIRLAB Studio | Marketingagentur</title>
+  <style>
+    :root {
+      --bg: #050508;
+      --card: rgba(255,255,255,.045);
+      --border: rgba(255,255,255,.1);
+      --text: #fff;
+      --muted: rgba(255,255,255,.62);
+      --soft: rgba(255,255,255,.08);
+      --pink: #f0abfc;
+      --cyan: #67e8f9;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      cursor: none;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, textarea, select { font: inherit; }
+    section { position: relative; padding: 110px 24px; }
+    .container { width: min(1240px, 100%); margin: 0 auto; }
+
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: -10;
+      overflow: hidden;
+      background: #050508;
+    }
+    .bg-grid::before {
+      content: "";
+      position: absolute;
+      inset: -60%;
+      opacity: .25;
+      background-image:
+        linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px);
+      background-size: 72px 72px;
+      animation: gridMove 10s linear infinite;
+    }
+    .bg-grid::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: -160px;
+      width: 700px;
+      height: 700px;
+      transform: translateX(-50%);
+      border-radius: 999px;
+      background: rgba(217,70,239,.11);
+      filter: blur(140px);
+    }
+    .orb {
+      position: fixed;
+      right: -120px;
+      bottom: -120px;
+      width: 560px;
+      height: 560px;
+      border-radius: 999px;
+      background: rgba(34,211,238,.1);
+      filter: blur(130px);
+      z-index: -9;
+      pointer-events: none;
+    }
+    @keyframes gridMove { to { transform: translate(-72px, 72px); } }
+
+    .cursor-ring {
+      pointer-events: none;
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 38px;
+      height: 38px;
+      border: 1px solid rgba(255,255,255,.85);
+      border-radius: 50%;
+      z-index: 9999;
+      mix-blend-mode: difference;
+      transform: translate(-100px, -100px);
+      transition: width .25s ease, height .25s ease, border-color .25s ease;
+    }
+    .cursor-dot {
+      pointer-events: none;
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #fff;
+      z-index: 10000;
+      mix-blend-mode: difference;
+      transform: translate(-100px, -100px);
+    }
+
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 18px 24px;
+    }
+    .nav-wrap {
+      width: min(1240px, 100%);
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: rgba(0,0,0,.38);
+      backdrop-filter: blur(20px);
+      box-shadow: 0 30px 80px rgba(0,0,0,.35);
+    }
+    .logo { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 800; letter-spacing: .18em; }
+    .logo-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #fff; color: #000; }
+    nav { display: flex; align-items: center; gap: 30px; color: rgba(255,255,255,.7); font-size: 14px; }
+    nav a { transition: .25s ease; }
+    nav a:hover { color: #fff; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 52px;
+      padding: 0 24px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: #fff;
+      color: #000;
+      font-weight: 800;
+      transition: .25s ease;
+    }
+    .btn:hover { transform: scale(1.05); }
+    .btn.secondary { background: transparent; color: rgba(255,255,255,.82); border-color: rgba(255,255,255,.12); }
+    .btn.secondary:hover { border-color: rgba(255,255,255,.35); color: #fff; }
+    .hamburger { display: none; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--border); background: transparent; color: #fff; }
+
+    .drawer {
+      position: fixed;
+      inset: 0 0 0 auto;
+      width: min(390px, 86vw);
+      background: rgba(8,8,13,.96);
+      border-left: 1px solid var(--border);
+      z-index: 200;
+      padding: 28px;
+      transform: translateX(100%);
+      transition: transform .45s cubic-bezier(.22,1,.36,1);
+      backdrop-filter: blur(24px);
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 48px; }
+    .drawer a { display: block; padding: 18px 20px; margin-bottom: 12px; border: 1px solid var(--border); border-radius: 22px; font-size: 20px; }
+    .close { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--border); color: #fff; background: transparent; }
+
+    .hero { min-height: 100vh; display: flex; align-items: center; padding-top: 150px; padding-bottom: 70px; }
+    .hero-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 60px; align-items: end; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 9px; margin-bottom: 24px; padding: 10px 16px; border: 1px solid var(--border); border-radius: 999px; background: rgba(255,255,255,.05); color: rgba(255,255,255,.65); font-size: 14px; }
+    .eyebrow-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--pink); box-shadow: 0 0 20px var(--pink); }
+    h1 { font-size: clamp(3.4rem, 10vw, 9.5rem); line-height: .86; letter-spacing: -.08em; font-weight: 850; }
+    .line { display: block; overflow: hidden; }
+    .line span { display: block; transform: translateY(112%) rotate(2deg); opacity: 0; animation: textReveal .95s cubic-bezier(.16,1,.3,1) forwards; }
+    .line:nth-child(2) span { animation-delay: .14s; }
+    .line:nth-child(3) span { animation-delay: .28s; }
+    @keyframes textReveal { to { transform: translateY(0) rotate(0); opacity: 1; } }
+    .hero p { max-width: 690px; margin-top: 32px; font-size: clamp(1.05rem, 2vw, 1.28rem); line-height: 1.75; color: var(--muted); animation: fadeUp .8s .8s both; }
+    .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 38px; animation: fadeUp .8s .95s both; }
+
+    .hero-card {
+      position: relative;
+      min-height: 440px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 42px;
+      background: var(--card);
+      padding: 28px;
+      box-shadow: 0 40px 100px rgba(0,0,0,.45);
+      animation: fadeScale .9s .55s both;
+    }
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 30% 20%, rgba(217,70,239,.22), transparent 34%), radial-gradient(circle at 80% 70%, rgba(34,211,238,.18), transparent 34%);
+    }
+    .float-circle, .float-square { position: absolute; border: 1px solid rgba(255,255,255,.15); }
+    .float-circle { left: 42px; top: 42px; width: 145px; height: 145px; border-radius: 50%; animation: floatA 7s infinite ease-in-out; }
+    .float-square { right: 42px; bottom: 58px; width: 190px; height: 190px; border-radius: 32px; background: rgba(255,255,255,.1); filter: blur(1px); animation: floatB 8s infinite ease-in-out; }
+    .hero-card-content { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; justify-content: space-between; min-height: 380px; }
+    .card-top { display: flex; justify-content: space-between; color: rgba(255,255,255,.5); font-size: 14px; }
+    .light-line { height: 9px; overflow: hidden; border-radius: 999px; background: rgba(255,255,255,.1); margin-bottom: 22px; }
+    .light-line span { display: block; height: 100%; width: 55%; border-radius: 999px; background: #fff; box-shadow: 0 0 30px rgba(255,255,255,.9); animation: lightRun 2.4s infinite ease-in-out; }
+    .mini-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .mini-stat { border-radius: 22px; background: rgba(0,0,0,.32); padding: 16px; }
+    .mini-stat strong { font-size: clamp(1.7rem, 4vw, 2.1rem); }
+    .mini-stat small { display: block; margin-top: 6px; color: rgba(255,255,255,.45); }
+    .scroll-hint { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); color: rgba(255,255,255,.45); font-size: 11px; letter-spacing: .3em; text-transform: uppercase; }
+
+    .marquee { overflow: hidden; border-block: 1px solid var(--border); background: rgba(255,255,255,.03); padding: 22px 0; }
+    .marquee-track { display: flex; width: max-content; gap: 34px; animation: marquee 16s linear infinite; }
+    .marquee span { display: flex; align-items: center; gap: 34px; color: rgba(255,255,255,.55); text-transform: uppercase; font-size: 14px; font-weight: 800; letter-spacing: .35em; }
+    .spark { color: var(--pink); }
+
+    .section-label { margin-bottom: 14px; color: rgba(240,171,252,.72); font-size: 13px; text-transform: uppercase; letter-spacing: .35em; }
+    h2 { max-width: 900px; font-size: clamp(2.4rem, 6vw, 5.8rem); line-height: .95; letter-spacing: -.06em; font-weight: 850; }
+    .lead { max-width: 720px; margin-top: 26px; color: var(--muted); font-size: 1.12rem; line-height: 1.75; }
+    .grid { display: grid; gap: 20px; }
+    .services-grid { grid-template-columns: repeat(3, 1fr); margin-top: 52px; }
+    .card {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 32px;
+      background: var(--card);
+      padding: 28px;
+      box-shadow: 0 30px 70px rgba(0,0,0,.22);
+      transition: transform .28s ease, border-color .28s ease, box-shadow .28s ease;
+    }
+    .card:hover { transform: scale(1.025); border-color: rgba(255,255,255,.26); box-shadow: 0 35px 90px rgba(217,70,239,.1); }
+    .service-card { min-height: 300px; transform-style: preserve-3d; }
+    .service-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: .25s ease;
+      background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.16), transparent 36%);
+    }
+    .service-card:hover::before { opacity: 1; }
+    .icon { width: 50px; height: 50px; display: grid; place-items: center; border-radius: 18px; background: #fff; color: #000; margin-bottom: 60px; font-weight: 900; }
+    .card h3 { font-size: 1.55rem; margin-bottom: 15px; }
+    .card p { color: rgba(255,255,255,.58); line-height: 1.65; }
+    .process-grid { grid-template-columns: repeat(4, 1fr); margin-top: 80px; }
+    .num { display: block; color: rgba(255,255,255,.35); margin-bottom: 42px; }
+
+    .stats { padding-top: 30px; padding-bottom: 30px; }
+    .stats-grid { grid-template-columns: repeat(3, 1fr); }
+    .stat-card { text-align: center; }
+    .stat-card strong { display: block; font-size: clamp(3rem, 7vw, 6rem); line-height: 1; }
+    .stat-card p { margin-top: 12px; color: rgba(255,255,255,.55); }
+
+    .portfolio-head { display: flex; align-items: end; justify-content: space-between; gap: 30px; margin-bottom: 44px; }
+    .filters { display: flex; gap: 9px; flex-wrap: wrap; }
+    .filter-btn { min-height: 46px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: rgba(255,255,255,.65); cursor: pointer; transition: .25s ease; }
+    .filter-btn.active, .filter-btn:hover { background: #fff; color: #000; border-color: #fff; }
+    .work-grid { grid-template-columns: repeat(3, 1fr); }
+    .work-card { min-height: 330px; display: flex; flex-direction: column; justify-content: space-between; }
+    .work-card.hidden { display: none; }
+    .shape-a, .shape-b { position: absolute; border-radius: 50%; filter: blur(22px); pointer-events: none; }
+    .shape-a { right: 30px; top: 30px; width: 105px; height: 105px; background: rgba(217,70,239,.22); animation: floatA 6s infinite ease-in-out; }
+    .shape-b { left: 30px; bottom: 30px; width: 135px; height: 135px; background: rgba(34,211,238,.12); animation: floatB 8s infinite ease-in-out; }
+    .tag { display: inline-flex; width: fit-content; padding: 7px 12px; border-radius: 999px; background: rgba(255,255,255,.1); color: rgba(255,255,255,.6); font-size: 12px; }
+    .work-card h3 { position: relative; margin-top: 36px; font-size: 2rem; z-index: 2; }
+    .work-bottom { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; padding-top: 20px; border-top: 1px solid var(--border); }
+    .work-bottom strong { font-size: 1.25rem; }
+
+    .about-grid { grid-template-columns: 1fr 1fr; align-items: stretch; }
+    .values { grid-template-columns: repeat(2, 1fr); margin-top: 32px; }
+    .value { border: 1px solid var(--border); border-radius: 22px; background: rgba(255,255,255,.04); padding: 18px; color: rgba(255,255,255,.75); }
+    .studio-visual { min-height: 520px; background: radial-gradient(circle at 25% 25%, rgba(34,211,238,.18), transparent 32%), radial-gradient(circle at 75% 80%, rgba(217,70,239,.18), transparent 36%), var(--card); }
+    .team-grid { grid-template-columns: repeat(2, 1fr); }
+    .team { aspect-ratio: 1; background: rgba(0,0,0,.25); animation: floatA 6s infinite ease-in-out; }
+    .team:nth-child(even) { animation-name: floatB; }
+    .team strong { display: block; margin-top: 70px; }
+
+    .contact-box { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; border: 1px solid var(--border); border-radius: 42px; background: var(--card); padding: 44px; }
+    form { display: grid; gap: 15px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    input, select, textarea {
+      width: 100%;
+      min-height: 58px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: rgba(0,0,0,.3);
+      color: #fff;
+      padding: 0 17px;
+      outline: none;
+      transition: .25s ease;
+    }
+    textarea { padding: 17px; resize: vertical; }
+    input:focus, select:focus, textarea:focus { border-color: rgba(255,255,255,.35); }
+    .success { display: none; border: 1px solid rgba(110,231,183,.22); background: rgba(110,231,183,.1); color: #d1fae5; border-radius: 20px; padding: 16px; animation: successPop .45s ease both; }
+    .success.show { display: block; }
+
+    footer { border-top: 1px solid var(--border); padding: 42px 24px; text-align: center; color: rgba(255,255,255,.45); font-size: 14px; }
+
+    .reveal { opacity: 0; transform: translateY(34px); filter: blur(10px); transition: opacity .8s ease, transform .8s cubic-bezier(.22,1,.36,1), filter .8s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); filter: blur(0); }
+
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeScale { from { opacity: 0; transform: translateY(30px) scale(.92); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes floatA { 50% { transform: translate(-12px, 20px) rotate(10deg); } }
+    @keyframes floatB { 50% { transform: translate(15px, -24px) rotate(-10deg); } }
+    @keyframes lightRun { from { transform: translateX(-110%); } to { transform: translateX(210%); } }
+    @keyframes marquee { to { transform: translateX(-620px); } }
+    @keyframes successPop { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+    @media (max-width: 980px) {
+      body { cursor: auto; }
+      .cursor-ring, .cursor-dot { display: none; }
+      nav, .nav-wrap > .btn { display: none; }
+      .hamburger { display: inline-grid; place-items: center; }
+      .hero-grid, .about-grid, .contact-box { grid-template-columns: 1fr; }
+      .services-grid, .work-grid { grid-template-columns: repeat(2, 1fr); }
+      .process-grid, .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .portfolio-head { align-items: start; flex-direction: column; }
+      .scroll-hint { display: none; }
+    }
+
+    @media (max-width: 640px) {
+      section { padding: 86px 16px; }
+      header { padding: 14px 14px; }
+      .hero { padding-top: 130px; }
+      .services-grid, .work-grid, .process-grid, .stats-grid, .values, .team-grid, .form-row { grid-template-columns: 1fr; }
+      .hero-card { min-height: 390px; border-radius: 30px; padding: 22px; }
+      .mini-stats { grid-template-columns: 1fr; }
+      .contact-box { padding: 24px; border-radius: 30px; }
+      .btn { width: 100%; }
+      .hero-actions { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="orb"></div>
+  <div class="cursor-ring"></div>
+  <div class="cursor-dot"></div>
+
+  <header>
+    <div class="nav-wrap">
+      <a class="logo" href="#start"><span class="logo-mark">✦</span> NOIRLAB</a>
+      <nav>
+        <a href="#start">Start</a>
+        <a href="#leistungen">Leistungen</a>
+        <a href="#referenzen">Referenzen</a>
+        <a href="#ueber-uns">Über uns</a>
+        <a href="#kontakt">Kontakt</a>
+      </nav>
+      <a class="btn" href="#kontakt">Projekt starten</a>
+      <button class="hamburger" aria-label="Menü öffnen">☰</button>
+    </div>
+  </header>
+
+  <aside class="drawer" id="drawer">
+    <div class="drawer-head">
+      <strong>NOIRLAB</strong>
+      <button class="close" aria-label="Menü schließen">×</button>
+    </div>
+    <a href="#start">Start</a>
+    <a href="#leistungen">Leistungen</a>
+    <a href="#referenzen">Referenzen</a>
+    <a href="#ueber-uns">Über uns</a>
+    <a href="#kontakt">Kontakt</a>
+  </aside>
+
+  <section class="hero" id="start">
+    <div class="container hero-grid">
+      <div>
+        <div class="eyebrow"><span class="eyebrow-dot"></span> Premium Marketing Studio</div>
+        <h1>
+          <span class="line"><span>Marken,</span></span>
+          <span class="line"><span>die dunkel</span></span>
+          <span class="line"><span>leuchten.</span></span>
+        </h1>
+        <p>Wir verbinden Strategie, Design und Performance zu digitalen Auftritten, die Aufmerksamkeit gewinnen, Vertrauen aufbauen und Wachstum messbar machen.</p>
+        <div class="hero-actions">
+          <a class="btn" href="#kontakt">Projekt anfragen →</a>
+          <a class="btn secondary" href="#referenzen">Cases ansehen</a>
+        </div>
+      </div>
+      <div class="hero-card">
+        <div class="float-circle"></div>
+        <div class="float-square"></div>
+        <div class="hero-card-content">
+          <div class="card-top"><span>Studio Dashboard</span><span>2026</span></div>
+          <div>
+            <div class="light-line"><span></span></div>
+            <div class="mini-stats">
+              <div class="mini-stat"><strong><span class="counter" data-target="42">0</span>%</strong><small>mehr Leads</small></div>
+              <div class="mini-stat"><strong><span class="counter" data-target="18">0</span>d</strong><small>Launch Sprint</small></div>
+              <div class="mini-stat"><strong><span class="counter" data-target="3">0</span>x</strong><small>ROAS Ziel</small></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <a class="scroll-hint" href="#leistungen">Scroll ↓</a>
+  </section>
+
+  <div class="marquee">
+    <div class="marquee-track">
+      <span>Branding <b class="spark">✦</b></span><span>Performance <b class="spark">✦</b></span><span>Webdesign <b class="spark">✦</b></span><span>Content <b class="spark">✦</b></span><span>Funnels <b class="spark">✦</b></span><span>Automation <b class="spark">✦</b></span>
+      <span>Branding <b class="spark">✦</b></span><span>Performance <b class="spark">✦</b></span><span>Webdesign <b class="spark">✦</b></span><span>Content <b class="spark">✦</b></span><span>Funnels <b class="spark">✦</b></span><span>Automation <b class="spark">✦</b></span>
+    </div>
+  </div>
+
+  <section id="leistungen">
+    <div class="container">
+      <div class="reveal">
+        <div class="section-label">Leistungen</div>
+        <h2>Strategie, Design und Wachstum aus einem System.</h2>
+      </div>
+      <div class="grid services-grid">
+        <article class="card service-card reveal"><div class="icon">◎</div><h3>Brand Strategy</h3><p>Positionierung, Markenarchitektur und Messaging, das Vertrauen schafft.</p></article>
+        <article class="card service-card reveal"><div class="icon">↗</div><h3>Performance Marketing</h3><p>Kampagnen, Funnels und Tests für messbares Wachstum.</p></article>
+        <article class="card service-card reveal"><div class="icon">◈</div><h3>Webdesign & UX</h3><p>High-End Websites mit klarer Struktur, starken Visuals und Conversion-Fokus.</p></article>
+        <article class="card service-card reveal"><div class="icon">✎</div><h3>Content Systems</h3><p>Social, Ads, Landingpages und Editorials aus einem konsistenten System.</p></article>
+        <article class="card service-card reveal"><div class="icon">✦</div><h3>Creative Direction</h3><p>Kampagnenlooks, Foto-/Video-Konzepte und visuelle Leitlinien.</p></article>
+        <article class="card service-card reveal"><div class="icon">⚡</div><h3>Automation</h3><p>CRM, Lead-Flows und Reporting-Automation für effiziente Teams.</p></article>
+      </div>
+
+      <div class="grid process-grid">
+        <article class="card reveal"><span class="num">01</span><h3>Audit</h3><p>Wir analysieren Marke, Markt, Funnel und Chancen.</p></article>
+        <article class="card reveal"><span class="num">02</span><h3>Strategie</h3><p>Wir definieren Zielgruppen, Narrative und Wachstumshebel.</p></article>
+        <article class="card reveal"><span class="num">03</span><h3>Produktion</h3><p>Design, Content, Website und Kampagnen entstehen in Sprints.</p></article>
+        <article class="card reveal"><span class="num">04</span><h3>Optimierung</h3><p>Wir messen, lernen und skalieren mit klaren KPIs.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats">
+    <div class="container grid stats-grid">
+      <div class="card stat-card reveal"><strong><span class="counter" data-target="120">0</span>+</strong><p>Launches</p></div>
+      <div class="card stat-card reveal"><strong><span class="counter" data-target="4">0</span>M€</strong><p>Ad Spend betreut</p></div>
+      <div class="card stat-card reveal"><strong><span class="counter" data-target="91">0</span>%</strong><p>Kunden bleiben</p></div>
+    </div>
+  </section>
+
+  <section id="referenzen">
+    <div class="container">
+      <div class="portfolio-head reveal">
+        <div>
+          <div class="section-label">Referenzen</div>
+          <h2>Portfolio mit messbarer Wirkung.</h2>
+        </div>
+        <div class="filters">
+          <button class="filter-btn active" data-filter="Alle">Alle</button>
+          <button class="filter-btn" data-filter="Branding">Branding</button>
+          <button class="filter-btn" data-filter="Webdesign">Webdesign</button>
+          <button class="filter-btn" data-filter="Social">Social</button>
+          <button class="filter-btn" data-filter="Performance">Performance</button>
+        </div>
+      </div>
+      <div class="grid work-grid">
+        <article class="card work-card reveal" data-cat="Branding"><div class="shape-a"></div><div class="shape-b"></div><span class="tag">Branding</span><div><h3>Nova Foods</h3><p>Rebrand & Launch</p></div><div class="work-bottom"><strong>+184% Leads</strong><span>→</span></div></article>
+        <article class="card work-card reveal" data-cat="Webdesign"><div class="shape-a"></div><div class="shape-b"></div><span class="tag">Webdesign</span><div><h3>Aurel Finance</h3><p>Corporate Website</p></div><div class="work-bottom"><strong>3.2x Conversion</strong><span>→</span></div></article>
+        <article class="card work-card reveal" data-cat="Social"><div class="shape-a"></div><div class="shape-b"></div><span class="tag">Social</span><div><h3>Pulse Studio</h3><p>Content Engine</p></div><div class="work-bottom"><strong>+71% Reach</strong><span>→</span></div></article>
+        <article class="card work-card reveal" data-cat="Performance"><div class="shape-a"></div><div class="shape-b"></div><span class="tag">Performance</span><div><h3>Kinetic SaaS</h3><p>Paid Funnel</p></div><div class="work-bottom"><strong>-38% CAC</strong><span>→</span></div></article>
+        <article class="card work-card reveal" data-cat="Branding"><div class="shape-a"></div><div class="shape-b"></div><span class="tag">Branding</span><div><h3>Luma Living</h3><p>Visual Identity</p></div><div class="work-bottom"><strong>+92% Recall</strong><span>→</span></div></article>
+        <article class="card work-card reveal" data-cat="Webdesign"><div class="shape-a"></div><div class="shape-b"></div><span class="tag">Webdesign</span><div><h3>Helio Tech</h3><p>Product Story</p></div><div class="work-bottom"><strong>+43% Demo Calls</strong><span>→</span></div></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="ueber-uns">
+    <div class="container grid about-grid">
+      <div class="reveal">
+        <div class="section-label">Über uns</div>
+        <h2>Ein Studio für Marken mit Ambition.</h2>
+        <p class="lead">NOIRLAB wurde gegründet, um Agenturarbeit schneller, mutiger und präziser zu machen. Unser Team aus Strategen, Designern und Growth-Spezialisten baut Markenauftritte, die nicht nur gut aussehen, sondern verkaufen.</p>
+        <div class="grid values">
+          <div class="value">Klarheit vor Lautstärke</div>
+          <div class="value">Design mit Business-Ziel</div>
+          <div class="value">Schnelle Sprints</div>
+          <div class="value">Radikale Qualität</div>
+        </div>
+      </div>
+      <div class="card studio-visual reveal">
+        <div class="grid team-grid">
+          <div class="card team"><span>↗</span><strong>Mira / Strategy</strong></div>
+          <div class="card team"><span>↗</span><strong>Jonas / Design</strong></div>
+          <div class="card team"><span>↗</span><strong>Lea / Growth</strong></div>
+          <div class="card team"><span>↗</span><strong>Sam / Motion</strong></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="kontakt">
+    <div class="container contact-box">
+      <div class="reveal">
+        <div class="section-label">Kontakt</div>
+        <h2>Bereit für den nächsten Marktauftritt?</h2>
+        <p class="lead">Erzähl uns kurz von deinem Projekt. Wir melden uns mit einer klaren Einschätzung und den nächsten sinnvollen Schritten.</p>
+        <p class="lead">hello@noirlab.studio</p>
+      </div>
+      <form class="reveal" id="contactForm">
+        <div class="form-row">
+          <input required placeholder="Vorname" />
+          <input required placeholder="Nachname" />
+        </div>
+        <input required type="email" placeholder="E-Mail" />
+        <select>
+          <option>Brand Strategy</option>
+          <option>Performance Marketing</option>
+          <option>Webdesign & UX</option>
+          <option>Content Systems</option>
+          <option>Alles zusammen</option>
+        </select>
+        <textarea required rows="5" placeholder="Worum geht es?"></textarea>
+        <button class="btn" type="submit">Anfrage senden →</button>
+        <div class="success" id="success">Anfrage erfolgreich vorbereitet. Wir melden uns zeitnah bei dir.</div>
+      </form>
+    </div>
+  </section>
+
+  <footer>© 2026 NOIRLAB Studio · Strategy · Design · Performance</footer>
+
+  <script>
+    const ring = document.querySelector('.cursor-ring');
+    const dot = document.querySelector('.cursor-dot');
+    let mouseX = -100, mouseY = -100, ringX = -100, ringY = -100;
+
+    window.addEventListener('mousemove', e => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      dot.style.transform = `translate(${mouseX - 3}px, ${mouseY - 3}px)`;
+    });
+
+    function animateCursor() {
+      ringX += (mouseX - ringX) * 0.16;
+      ringY += (mouseY - ringY) * 0.16;
+      ring.style.transform = `translate(${ringX - 19}px, ${ringY - 19}px)`;
+      requestAnimationFrame(animateCursor);
+    }
+    animateCursor();
+
+    document.querySelectorAll('a, button, .card, input, textarea, select').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        ring.style.width = '58px';
+        ring.style.height = '58px';
+      });
+      el.addEventListener('mouseleave', () => {
+        ring.style.width = '38px';
+        ring.style.height = '38px';
+      });
+    });
+
+    const drawer = document.getElementById('drawer');
+    document.querySelector('.hamburger').addEventListener('click', () => drawer.classList.add('open'));
+    document.querySelector('.close').addEventListener('click', () => drawer.classList.remove('open'));
+    drawer.querySelectorAll('a').forEach(a => a.addEventListener('click', () => drawer.classList.remove('open')));
+
+    const revealObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: .14, rootMargin: '0px 0px -80px 0px' });
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+    const counters = document.querySelectorAll('.counter');
+    const counterObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting || entry.target.dataset.done) return;
+        entry.target.dataset.done = 'true';
+        const target = Number(entry.target.dataset.target);
+        const start = performance.now();
+        function tick(now) {
+          const p = Math.min((now - start) / 1600, 1);
+          const eased = 1 - Math.pow(1 - p, 3);
+          entry.target.textContent = Math.floor(target * eased);
+          if (p < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      });
+    }, { threshold: .6 });
+    counters.forEach(c => counterObserver.observe(c));
+
+    document.querySelectorAll('.service-card').forEach(card => {
+      card.addEventListener('mousemove', e => {
+        const rect = card.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 100;
+        const y = ((e.clientY - rect.top) / rect.height) * 100;
+        const rx = ((e.clientY - rect.top) / rect.height - .5) * -10;
+        const ry = ((e.clientX - rect.left) / rect.width - .5) * 10;
+        card.style.setProperty('--mx', `${x}%`);
+        card.style.setProperty('--my', `${y}%`);
+        card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) scale(1.025)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
+    });
+
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const works = document.querySelectorAll('.work-card');
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const filter = btn.dataset.filter;
+        works.forEach(work => {
+          work.classList.toggle('hidden', filter !== 'Alle' && work.dataset.cat !== filter);
+        });
+      });
+    });
+
+    document.getElementById('contactForm').addEventListener('submit', e => {
+      e.preventDefault();
+      document.getElementById('success').classList.add('show');
+      e.target.reset();
+    });
+  </script>
+</body>
+</html>
